@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Port Rítmico</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#171226;color:#fff;font-family:system-ui,sans-serif}
+  main{position:fixed;inset:0;overflow:auto;padding:12px 24px;background:#171226}
+  /* Con el teléfono en vertical, la interfaz se gira para verse echada */
+  @media (orientation:portrait){
+    main{inset:auto;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;
+      transform-origin:top left;transform:rotate(90deg)}
+  }
+  section.activa{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:center;min-height:100%}
+  h1,h2,#cancion,.volver{grid-column:1/-1;margin:8px 0}
+  h1,h2{text-align:center}
+  section{display:none}
+    button,label{display:block;width:100%;margin:6px 0;padding:14px;border:0;border-radius:14px;
+    background:#7b4dff;color:#fff;font-size:1.1rem;font-weight:700;text-align:center}
+  .volver{background:#3a3155}
+  .tarjeta{background:#261f3d;border-radius:14px;padding:16px;margin:6px 0}
+  input{display:none}
+  #cancion{text-align:center;opacity:.8}
+
+  /* Estilo de menú propio */
+  body,main{background:#062b33 radial-gradient(circle at 15% 20%,#0f5c63,#062b33 70%)}
+  main{font-family:"Trebuchet MS",system-ui,sans-serif}
+  h1,h2{color:#ffd9c7;letter-spacing:3px;text-transform:uppercase}
+  #inicio.activa{grid-template-columns:1fr;justify-items:center}
+  #inicio button,#inicio label{width:min(80%,340px);margin:3px 0;padding:8px;background:transparent;
+    color:#fff;font-size:1.6rem;text-transform:uppercase;text-shadow:3px 3px 0 #ff6b5e;transition:transform .15s}
+  #inicio button:active,#inicio label:active{transform:scale(1.15);background:#ff6b5e;text-shadow:none}
+  button,label{background:#ff6b5e;cursor:pointer}
+  .volver{background:#12474f}
+  .tarjeta{background:#0d3d46}
+
+  /* Fondo de neón animado, diseño propio */
+  body,main{background:linear-gradient(160deg,#12002f,#3b0a6b 55%,#b0206f)}
+  body,main{background-size:100% 100%}
+  main::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(0,240,255,.09) 46px 50px);
+    animation:brillo 3s ease-in-out infinite alternate}
+  @keyframes brillo{to{opacity:.35}}
+  section{position:relative}
+  h1,h2{color:#fff;text-shadow:0 0 14px #00f0ff}
+  #inicio .grande{width:min(80%,360px);margin:5px 0;padding:10px;font-style:italic;font-size:1.7rem;
+    background:rgba(10,0,35,.55);border:2px solid #00f0ff;box-shadow:0 0 14px rgba(0,240,255,.6);text-shadow:0 0 8px #ff3ea5}
+  #inicio .grande:active{background:#ff3ea5}
+  .fila{display:flex;gap:12px;width:min(80%,360px)}
+  #inicio .fila button{width:100%;font-size:1rem;background:#ff3ea5;text-shadow:none}
+  .tarjeta{grid-column:1/-1;background:rgba(10,0,35,.6)}
+</style>
+</head>
+<body>
+<main>
+  <section id="inicio" class="activa">
+    <button class="grande" data-ir="historia">Story Mode</button>
+    <button class="grande" data-ir="libre">Freeplay</button>
+    <button class="grande" data-ir="opciones">Options</button>
+    <div class="fila">
+      <button data-ir="nucleos">Núcleos</button>
+      <button data-ir="mods">Mods</button>
+    </div>
+  </section>
+
+  <section id="historia">
+    <h2>Story Mode</h2>
+    <div class="tarjeta">Próximamente</div>
+    <button class="volver" data-ir="inicio">Volver</button>
+  </section>
+
+  <section id="libre">
+    <h2>Freeplay</h2>
+    <div class="tarjeta">Próximamente</div>
+    <button class="volver" data-ir="inicio">Volver</button>
+  </section>
+
+  <section id="opciones">
+    <h2>Options</h2>
+    <label>Elegir música<input type="file" id="archivo" accept="audio/*"></label>
+    <button id="pausa">Pausar / Reanudar</button>
+    <p id="cancion">Sin música</p>
+    <button class="volver" data-ir="inicio">Volver</button>
+  </section>
+
+  <section id="nucleos">
+    <h2>Núcleos</h2>
+    <div class="tarjeta">FNF Mobile (V-Slice) · Próximamente</div>
+    <div class="tarjeta">Psych Engine · Próximamente</div>
+    <button class="volver" data-ir="inicio">Volver</button>
+  </section>
+
+  <section id="mods">
+    <h2>Mods</h2>
+    <div class="tarjeta">Mods de FNF Mobile: ninguno todavía</div>
+    <div class="tarjeta">Mods de Psych Engine: ninguno todavía</div>
+    <button class="volver" data-ir="inicio">Volver</button>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('[data-ir]').forEach(function (boton) {
+    boton.onclick = function () {
+      document.querySelector('.activa').classList.remove('activa');
+      document.getElementById(boton.dataset.ir).classList.add('activa');
+    };
+  });
+
+  var audio = new Audio();
+  audio.loop = true;
+  document.getElementById('archivo').onchange = function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    audio.src = URL.createObjectURL(f);
+    audio.play();
+    document.getElementById('cancion').textContent = 'Sonando: ' + f.name;
+  };
+  document.getElementById('pausa').onclick = function () {
+    if (!audio.src) return;
+    if (audio.paused) audio.play(); else audio.pause();
+  };
+</script>
+</body>
+</html>
